@@ -1,0 +1,155 @@
+﻿# HBase_TP2
+ 
+TP 2: Manipulation d'une table Hbase avec des commandes SHELL
+This repository contains the necessary files and documentation to demonstrate the manipulation of an HBase table using the HBase shell commands. The environment is set up using Docker Compose to ensure a consistent and reproducible setup.
+
+Project Environment Setup
+The HBase cluster is configured using a docker-compose.yml file, which defines three services: a Zookeeper instance, an HBase Master, and an HBase RegionServer.
+
+To launch the environment, navigate to the project directory containing the docker-compose.yml file and run the following command:
+
+Bash
+
+docker-compose up -d
+Once the containers are running, you can access the HBase shell by executing a command within the hbase-master container. Note that the container name is prefixed with the directory name (tp2_hbase).
+
+Bash
+
+docker exec -it tp2_hbase-hbase-master-1 hbase shell
+HBase Shell Commands Executed
+The following is a detailed log of the commands used to fulfill the assignment requirements, including the output to verify each step.
+
+1. Création de la table users
+A table named users was created with two column families: info and contact.
+
+Bash
+
+hbase(main):001:0> create 'users', 'info', 'contact'
+Created table users
+Took 2.0097 seconds
+=> Hbase::Table - users
+<hr>
+
+2. Insertion d'un premier utilisateur
+Data for user1 was inserted into the table.
+
+Bash
+
+hbase(main):002:0> put 'users', 'user1', 'info:prenom', 'ahmed'
+hbase(main):003:0> put 'users', 'user1', 'info:nom', 'tazi'
+hbase(main):004:0> put 'users', 'user1', 'contact:email', 'aahmed.tazi@example.com'
+hbase(main):005:0> put 'users', 'user1', 'contact:phone', '0102030405'
+<hr>
+
+3. Insertion d'un second utilisateur
+Data for user2 was inserted.
+
+Bash
+
+hbase(main):006:0> put 'users', 'user2', 'info:prenom', 'asmae'
+hbase(main):007:0> put 'users', 'user2', 'info:nom', 'karimi'
+hbase(main):008:0> put 'users', 'user2', 'contact:email', 'asmae.karimi@hotmail.com'
+hbase(main):009:0> put 'users', 'user2', 'contact:phone', '0607080910'
+<hr>
+
+4. Récupération d'une ligne (user1)
+The get command was used to retrieve all data for user1.
+
+Bash
+
+hbase(main):010:0> get 'users', 'user1'
+COLUMN                           CELL
+ contact:email                   timestamp=..., value=aahmed.tazi@example.com
+ contact:phone                   timestamp=..., value=0102030405
+ info:nom                        timestamp=..., value=tazi
+ info:prenom                     timestamp=..., value=ahmed
+1 row(s)
+<hr>
+
+5. Scan complet de la table
+A full scan was performed to view all data in the table.
+
+Bash
+
+hbase(main):011:0> scan 'users'
+ROW                              COLUMN+CELL
+ user1                           column=contact:email, timestamp=..., value=aahmed.tazi@example.com
+ user1                           column=contact:phone, timestamp=..., value=0102030405
+ user1                           column=info:nom, timestamp=..., value=tazi
+ user1                           column=info:prenom, timestamp=..., value=ahmed
+ user2                           column=contact:email, timestamp=..., value=asmae.karimi@hotmail.com
+ user2                           column=contact:phone, timestamp=..., value=0607080910
+ user2                           column=info:nom, timestamp=..., value=karimi
+ user2                           column=info:prenom, timestamp=..., value=asmae
+2 row(s)
+<hr>
+
+6. Mise à jour d'une donnée
+The email for user2 was updated.
+
+Bash
+
+hbase(main):012:0> put 'users', 'user2', 'contact:email', 'asmae.karimi@gmail.com'
+<hr>
+
+7. Suppression d'une colonne
+The contact:phone column was deleted from the user1 row.
+
+Bash
+
+hbase(main):013:0> delete 'users', 'user1', 'contact:phone'
+<hr>
+
+8. Suppression complète d'une ligne
+The entire user2 row was deleted using deleteall.
+
+Bash
+
+hbase(main):014:0> deleteall 'users', 'user2'
+<hr>
+
+9. Ajout d'une nouvelle colonne
+A new column contact:fax was added to user1.
+
+Bash
+
+hbase(main):015:0> put 'users', 'user1', 'contact:fax', '0000000000'
+<hr>
+
+10. Scan avec plage de clés
+A scan was performed with a key range from user1 to user3.
+
+Bash
+
+hbase(main):016:0> scan 'users', {STARTROW => 'user1', STOPROW => 'user3'}
+ROW                              COLUMN+CELL
+ user1                           column=contact:email, timestamp=..., value=aahmed.tazi@example.com
+ user1                           column=contact:fax, timestamp=..., value=0000000000
+ user1                           column=info:nom, timestamp=..., value=tazi
+ user1                           column=info:prenom, timestamp=..., value=ahmed
+1 row(s)
+<hr>
+
+11. Comptage des lignes
+The count command was used to verify the number of remaining rows.
+
+Bash
+
+hbase(main):017:0> count 'users'
+1 row(s)
+Took 0.0618 seconds
+=> 1
+<hr>
+
+12. Description de la table
+The final structure of the users table was described.
+
+Bash
+
+hbase(main):018:0> describe 'users'
+Table users is ENABLED
+users
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'contact', ...}
+
+{NAME => 'info', ...}
